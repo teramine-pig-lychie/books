@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <rect width="96" height="96" rx="48" fill="#065f46"/>
+  <circle cx="48" cy="48" r="44" fill="none" stroke="#34d399" stroke-width="3" stroke-opacity="0.6"/>
+  <text x="48" y="56" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700">МК</text>
+</svg>

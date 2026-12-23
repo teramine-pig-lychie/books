@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Менеджер бібліотеки книг</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a href="/" class="brand">
+                <span class="brand-badge">📚</span>
+                <div>
+                    <div class="brand-title">Бібліотека книг</div>
+                    <div class="brand-sub">Каталог класики та сучасних видань</div>
+                </div>
+            </a>
+
+            <div class="auth-bar">
+                {% if user %}
+                    <span class="user-pill">👤 {{ user.login }}</span>
+                    <a href="/logout" class="btn btn-outline-light">Вийти</a>
+                {% else %}
+                    <span class="guest-pill">Гість (лише перегляд)</span>
+                    <a href="/auth" class="btn btn-primary">Увійти / Реєстрація</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="toolbar">
+            <form action="/" method="get" class="search-form">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ q }}"
+                    placeholder="Пошук за назвою книги або автором..."
+                >
+                <button type="submit" class="btn btn-dark">Знайти</button>
+                {% if q %}
+                    <a href="/" class="btn btn-ghost">Скинути</a>
+                {% endif %}
+            </form>
+            <div class="stats">У каталозі: <strong>{{ books|length }}</strong> кн.</div>
+        </section>
+
+        {% if user %}
+        <section class="panel add-panel">
+            <div class="panel-head">
+                <h2>➕ Додати нову книгу</h2>
+                <span>Заповніть дані та за потреби завантажте обкладинку і фото автора</span>
+            </div>
+            <form action="/books/add" method="post" enctype="multipart/form-data" class="add-form">
+                <div class="field">
+                    <label>Назва книги</label>
+                    <input type="text" name="title" placeholder="Наприклад: Сонячна машина" required>
+                </div>
+                <div class="field">
+                    <label>Автор</label>
+                    <input type="text" name="author" placeholder="Наприклад: Володимир Винниченко" required>
+                </div>
+                <div class="field field-sm">
+                    <label>Рік видання</label>
+                    <input type="number" name="year" placeholder="1928">
+                </div>
+                <div class="field">
+                    <label>Обкладинка книги</label>
+                    <input type="file" name="book_image" accept="image/*">
+                </div>
+                <div class="field">
+                    <label>Фото автора</label>
+                    <input type="file" name="author_image" accept="image/*">
+                </div>
+                <div class="field field-btn">
+                    <button type="submit" class="btn btn-success btn-block">Додати до бібліотеки</button>
+                </div>
+            </form>
+        </section>
+        {% endif %}
+
+        <section class="grid">
+            {% for book in books %}
+            <article class="card">
+                <div class="cover-wrap">
+                    <img
+                        src="/static/images/{{ book.book_image }}"
+                        alt="{{ book.title }}"
+                        class="cover"
+                        onerror="this.src='/static/images/default_book.svg'"
+                    >
+                    {% if book.year %}
+                        <span class="year-badge">{{ book.year }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="card-body">
+                    <h3 class="book-title">{{ book.title }}</h3>
+
+                    <div class="author">
+                        <img
+                            src="/static/images/{{ book.author_image }}"
+                            alt="{{ book.author }}"
+                            class="avatar"
+                            onerror="this.src='/static/images/default_author.svg'"
+                        >
+                        <div class="author-meta">
+                            <span class="author-label">Автор</span>
+                            <div class="author-name">{{ book.author }}</div>
+                        </div>
+                    </div>
+
+                    {% if user %}
+                    <details class="edit-box">
+                        <summary>✏️ Редагувати або видалити</summary>
+                        <form action="/books/{{ book.id }}/update" method="post" enctype="multipart/form-data" class="edit-form">
+                            <input type="text" name="title" value="{{ book.title }}" required>
+                            <input type="text" name="author" value="{{ book.author }}" required>
+                            <input type="number" name="year" value="{{ book.year or '' }}" placeholder="Рік">
+                            <label>Нова обкладинка <input type="file" name="book_image" accept="image/*"></label>
+                            <label>Нове фото автора <input type="file" name="author_image" accept="image/*"></label>
+                            <button type="submit" class="btn btn-primary btn-sm">Зберегти зміни</button>
+                        </form>
+                        <form action="/books/{{ book.id }}/delete" method="post" class="delete-form">
+                            <button type="submit" class="btn btn-danger btn-sm">Видалити книгу</button>
+                        </form>
+                    </details>
+                    {% endif %}
+                </div>
+            </article>
+            {% else %}
+            <div class="empty-state">
+                <p>За вашим запитом книг не знайдено.</p>
+                {% if q %}<a href="/" class="btn btn-primary">Показати всі книги</a>{% endif %}
+            </div>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>
